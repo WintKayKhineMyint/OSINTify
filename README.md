@@ -58,6 +58,13 @@ http://localhost:8000
 
 Enter a domain (e.g., `example.com`) and click **Scan**.
 
+## Port Risk Classification
+
+- High - These ports grant direct administrative access, control core operating systems, expose database engines, or transmit passwords in cleartext. 
+- Medium - These ports host development environments, secure remote logins, or specialized services. They face constant automated scanning and require strong passwords, security keys, or strict IP whitelisting.
+- Low - These are standard, public-facing internet services. They are intentionally designed to be open to the world, provided the underlying software is kept updated.
+
+
 ## Risk Score
 
 The 0-100 score represents public exposure based on:
@@ -77,6 +84,12 @@ A higher score indicates more visible public signals, not necessarily a vulnerab
 - Port scanning requires `nmap` for full port range; falls back to common ports if unavailable
 - Results are based on publicly available data and may be incomplete or outdated
 - All data is collected passively from public sources
+
+## Conclusion
+
+ONISTify successfully demonstrates how OSINT techniques can be combined into a single web-based dashboard. The application collects information related to WHOIS records, DNS configuration, IP data, subdomains, SSL/TLS certificates, security headers, open ports, and email security records.
+
+The project achieved its goal of providing a simple and user-friendly tool for understanding domain exposure using only publicly available information. While the system does not perform vulnerability testing, it serves as a useful educational platform for learning OSINT concepts and web application development using Flask.
 
 
 
