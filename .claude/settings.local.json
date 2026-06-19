@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(nmap -Pn --top-ports 100 -T4 --host-timeout 20s -oX - scanme.nmap.org)"
-    ]
-  }
-}
