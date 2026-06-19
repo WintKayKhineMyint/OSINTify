@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ONISTify Domain Scanner</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo-icon">
+            <img src="scanicon.png" alt="ONISTify logo" />
+          </div>
+          <div>
+            <h1>ONISTify</h1>
+            <span>Open-source intelligence scanner</span>
+          </div>
+        </div>
+
+        <div class="status-line">
+          <span><span class="status-dot"></span>Ready</span>
+          <span id="clock">--:--:--</span>
+        </div>
+
+        <section class="search-section">
+          <div class="search-label">Target domain</div>
+          <div class="search-bar">
+            <div class="search-input-wrap">
+              <input
+                type="text"
+                id="domainInput"
+                placeholder="example.com"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+            <button class="btn-scan" id="scanBtn" onclick="startScan()">
+              Scan
+            </button>
+          </div>
+        </section>
+
+        <div class="error-msg" id="errorMsg"></div>
+
+        <section class="progress-wrap" id="progressWrap">
+          <div class="progress-label">
+            <span id="progressText">Starting scan...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-steps">
+            <div class="step-pill" id="step-whois">WHOIS</div>
+            <div class="step-pill" id="step-dns">DNS</div>
+            <div class="step-pill" id="step-subdomains">Subdomains</div>
+            <div class="step-pill" id="step-ip">IP info</div>
+            <div class="step-pill" id="step-ssl">SSL</div>
+            <div class="step-pill" id="step-risk">Risk</div>
+          </div>
+        </section>
+
+        <section class="loading-overlay" id="loadingOverlay">
+          <div class="loading-scanner">
+            <div class="scanner-ring"></div>
+            <div class="scanner-ring"></div>
+            <div class="scanner-center"></div>
+          </div>
+          <div class="loading-text">Scanning domain...</div>
+          <div class="loading-sub">Collecting public domain signals</div>
+        </section>
+
+        <section class="summary-card">
+          <div class="summary-label">Current report</div>
+          <div class="domain-tag" id="riskDomain">--</div>
+          <div class="risk-gauge">
+            <svg viewBox="0 0 100 100">
+              <circle class="risk-track" cx="50" cy="50" r="42" />
+              <circle class="risk-arc" cx="50" cy="50" r="42" id="riskArc" />
+            </svg>
+            <div class="risk-score-center">
+              <div class="risk-num" id="riskNum">0</div>
+              <div class="risk-max">/100</div>
+            </div>
+          </div>
+          <h2 id="riskLabel">No scan yet</h2>
+          <div class="risk-factors" id="riskTags"></div>
+          <div class="risk-meta" id="riskMeta">
+            Scan time: --<br />
+            Records: --<br />
+            Subdomains: --<br />
+            Open ports: --
+          </div>
+        </section>
+      </aside>
+
+      <main class="content">
+        <section class="empty-state" id="emptyState">
+          <div class="empty-icon">OSINT</div>
+          <div class="empty-title">Ready to build a report</div>
+          <div class="empty-sub">
+            Enter a domain in the scan panel to generate a public OSINT exposure
+            report.
+          </div>
+        </section>
+
+        <section class="results" id="results">
+          <div class="topline">
+            <div class="report-heading">
+              <div class="section-label">Report Overview</div>
+              <h2>External exposure summary</h2>
+              <p>Score is calculated from public OSINT signals.</p>
+            </div>
+            <button class="btn-export" id="exportBtn" disabled>
+              Export report
+            </button>
+          </div>
+
+          <div class="report-grid">
+            <article class="panel span-2 slide-in">
+              <div class="panel-header">
+                <div class="panel-title">Risk Factors</div>
+                <div class="panel-badge" id="rfBadge">Ready</div>
+              </div>
+              <div class="panel-body">
+                <div class="risk-factor-list" id="riskFactors"></div>
+              </div>
+            </article>
+
+            <article class="panel slide-in">
+              <div class="panel-header">
+                <div class="panel-title">Key Findings</div>
+                <div class="panel-badge" id="findingsBadge">--</div>
+              </div>
+              <div class="panel-body">
+                <div class="timeline" id="findingsTimeline"></div>
+              </div>
+            </article>
+
+            <article class="panel slide-in">
+              <div class="panel-header">
+                <div class="panel-title">WHOIS</div>
+                <div class="panel-badge" id="whoisBadge">--</div>
+              </div>
+              <div class="panel-body">
+                <div class="kv-table" id="whoisTable"></div>
+              </div>
+            </article>
+
+            <article class="panel slide-in">
+              <div class="panel-header">
+                <div class="panel-title">IP and Hosting</div>
+                <div class="panel-badge" id="ipBadge">--</div>
+              </div>
+              <div class="panel-body" id="ipPanel"></div>
+            </article>
+
+            <article class="panel slide-in">
+              <div class="panel-header">
+                <div class="panel-title">Open Services</div>
+                <div class="panel-badge" id="portBadge">--</div>
+              </div>
+              <div class="panel-body" id="portPanel"></div>
+            </article>
+
+            <article class="panel slide-in">
+              <div class="panel-header">
+                <div class="panel-title">DNS Records</div>
+                <div class="panel-badge" id="dnsBadge">--</div>
+              </div>
+              <div class="panel-body" id="dnsPanel"></div>
+            </article>
+
+            <article class="panel slide-in">
+              <div class="panel-header">
+                <div class="panel-title">Subdomains</div>
+                <div class="panel-badge" id="sdBadge">--</div>
+              </div>
+              <div class="panel-body">
+                <div class="subdomain-list" id="subdomainList"></div>
+              </div>
+            </article>
+
+            <article class="panel slide-in">
+              <div class="panel-header">
+                <div class="panel-title">SSL Certificate</div>
+                <div class="panel-badge" id="sslBadge">--</div>
+              </div>
+              <div class="panel-body">
+                <div class="kv-table" id="sslTable"></div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

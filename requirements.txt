@@ -1,0 +1,4 @@
+Flask>=2.0
+requests>=2.0
+dnspython>=2.0
+python-whois>=0.7
